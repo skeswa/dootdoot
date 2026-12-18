@@ -599,8 +599,8 @@ pub fn whistle_sweep_amount(role: PhraseRole, archetype_tension: f64, pitch_velo
     let magnitude = match role {
         PhraseRole::TerminalFlourish => tension,
         // VOICE_V8: a semantic accent in the body of an utterance (the planner
-        // drives tension past the threshold only on accents) reaches the whistle
-        // band even without terminal punctuation.
+        // drives tension past the threshold only on accents) reaches the
+        // whistle band even without terminal punctuation.
         PhraseRole::ChattyReply | PhraseRole::Probe
             if tension >= WHISTLE_ACCENT_TENSION_THRESHOLD =>
         {
@@ -659,9 +659,9 @@ pub fn syllable_roughness_amount(
     let tension = archetype_tension.clamp(0.0, 1.0);
     // VOICE_V8: only engaged (planner-driven) body syllables carry the small
     // always-on roughness floor, so neutral text swings off pure periodicity.
-    // Neutral curves (hand-built events, empty chirp) keep a zero floor, and the
-    // terminal flourish keeps its V7 floor-free roughness so a trailing "!" does
-    // not pile breath noise onto an already-intense whistle gesture.
+    // Neutral curves (hand-built events, empty chirp) keep a zero floor, and
+    // the terminal flourish keeps its V7 floor-free roughness so a trailing "!"
+    // does not pile breath noise onto an already-intense whistle gesture.
     let engaged = brightness_pressure > 0.0 || tension > 0.0;
 
     let base = match role {
@@ -676,7 +676,8 @@ pub fn syllable_roughness_amount(
     };
 
     // VOICE_V10 agitation burst: only on a body accent (the promoted semantic
-    // accent reaches the whistle gate), and only when the utterance is agitated.
+    // accent reaches the whistle gate), and only when the utterance is
+    // agitated.
     let is_accent = matches!(role, PhraseRole::ChattyReply | PhraseRole::Probe)
         && tension >= WHISTLE_ACCENT_TENSION_THRESHOLD;
     if !is_accent {
@@ -1136,9 +1137,9 @@ pub fn blend_noise_excitation(
 }
 
 fn noise_breath_raw(sample_index: u32) -> f64 {
-    // A two-tap average of independent per-sample hashes: broadband (near-white,
-    // no fixed-stride comb coloration) with a gentle top-octave rolloff. The
-    // formant filter then shapes it into tract-colored aspiration.
+    // A two-tap average of independent per-sample hashes: broadband
+    // (near-white, no fixed-stride comb coloration) with a gentle top-octave
+    // rolloff. The formant filter then shapes it into tract-colored aspiration.
     0.5 * (hashed_unit(sample_index) + hashed_unit(sample_index.wrapping_sub(1)))
 }
 

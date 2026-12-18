@@ -7,8 +7,9 @@ fn over_ceiling_input_exits_one_with_error_prefix() {
     // VOICE_V8 shortens neutral word gaps (silent rests replace tonal bridges),
     // so the over-ceiling fixture needs more words to still exceed 30 minutes.
     let text = "hello ".repeat(12_000);
-    // Write to a unique temp path, not a relative "ignored.wav", so a regression
-    // that renders instead of rejecting cannot litter the working tree.
+    // Write to a unique temp path, not a relative "ignored.wav", so a
+    // regression that renders instead of rejecting cannot litter the working
+    // tree.
     let path = missing_output_path("over-ceiling").with_file_name("ignored.wav");
     let _ = fs::remove_file(&path);
     let output = Command::new(env!("CARGO_BIN_EXE_dootdoot"))

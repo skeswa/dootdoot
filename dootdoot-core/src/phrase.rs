@@ -255,8 +255,9 @@ fn final_lowering_semitones(
         }
         (_, PhraseBoundaryStrength::Sentence) => SENTENCE_FINAL_LOWERING_SEMITONES,
         // VOICE_V9 (R4): a clause boundary (and word/none) carries no lowering.
-        // A clause's "more coming" tone is its continuation rise (the syllable's
-        // final glide); a lowering here would override that rise at the tail.
+        // A clause's "more coming" tone is its continuation rise (the
+        // syllable's final glide); a lowering here would override that rise at
+        // the tail.
         _ => 0.0,
     }
 }

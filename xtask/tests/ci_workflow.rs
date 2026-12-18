@@ -31,7 +31,8 @@ fn ci_is_hardened_for_the_self_hosted_runner() {
         "contents: read",
         // Don't leave the token in .git/config on the persistent runner.
         "persist-credentials: false",
-        // Only ever run in the canonical repo, so fork code can't reach the Mac.
+        // Only ever run in the canonical repo, so fork code can't reach the
+        // Mac.
         "github.repository == 'skeswa/dootdoot'",
         // Actions pinned to commit SHAs, not movable tags (supply chain).
         "actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0",

@@ -63,8 +63,8 @@ fn binary_writes_explain_table_to_stderr_only() {
 
 #[test]
 fn clause_marks_explain_as_a_continuation_rise() {
-    // VOICE_V9 (R4): clause marks read as an open continuation rise, contrasting
-    // the period's falling close and the question's full rise.
+    // VOICE_V9 (R4): clause marks read as an open continuation rise,
+    // contrasting the period's falling close and the question's full rise.
     let table = explain_table_for_text("alpha beta, gamma delta.").expect("table should render");
 
     assert!(

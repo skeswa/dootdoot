@@ -677,8 +677,8 @@ fn deploy_performance_timing(
     plan: &[PerformanceSyllable],
 ) -> Vec<SyllableTiming> {
     // Only stage long turn gaps and reply rests when the utterance has real
-    // discourse structure (some non-`ChattyReply` role). A plain statement stays
-    // on the smooth `VOICE_V3`/`VOICE_V6` connected path.
+    // discourse structure (some non-`ChattyReply` role). A plain statement
+    // stays on the smooth `VOICE_V3`/`VOICE_V6` connected path.
     let has_structure = plan
         .iter()
         .any(|syllable| syllable.role() != PhraseRole::ChattyReply);
@@ -729,8 +729,9 @@ fn deploy_one_timing(
             {
                 // VOICE_V8: insert a short word-boundary rest even on a plain,
                 // structure-less statement so neutral multi-word input stops
-                // fully bridging into one long island. Staged replies (utterances
-                // that already have discourse structure) keep their longer rest.
+                // fully bridging into one long island. Staged replies
+                // (utterances that already have discourse structure) keep their
+                // longer rest.
                 let amount = if has_structure {
                     STAGED_REPLY_REST_AMOUNT
                 } else {

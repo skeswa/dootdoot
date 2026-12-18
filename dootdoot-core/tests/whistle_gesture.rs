@@ -145,9 +145,9 @@ fn whistle_sweep_is_deterministic() {
 
 #[test]
 fn body_accent_whistles_hard_enough_to_leave_the_register() {
-    // VOICE_V10: once a body accent engages, it must sweep substantially (not the
-    // near-zero V8 ramp) so the dominant peak actually rides into the whistle
-    // band — the taxonomy gap was that engaged accents barely whistled.
+    // VOICE_V10: once a body accent engages, it must sweep substantially (not
+    // the near-zero V8 ramp) so the dominant peak actually rides into the
+    // whistle band — the taxonomy gap was that engaged accents barely whistled.
     let amount = whistle_sweep_amount(PhraseRole::ChattyReply, 0.85, 1.0);
 
     assert!(
@@ -159,15 +159,16 @@ fn body_accent_whistles_hard_enough_to_leave_the_register() {
 #[test]
 fn non_accent_body_syllable_does_not_whistle() {
     // The promoted accent reaches ~0.80+ tension; non-accent body syllables top
-    // out around 0.75, so they must stay below the gate (no shrill multi-whistle).
+    // out around 0.75, so they must stay below the gate (no shrill
+    // multi-whistle).
     assert!(whistle_sweep_amount(PhraseRole::ChattyReply, 0.75, 1.0).abs() < 1e-12);
     assert!(whistle_sweep_amount(PhraseRole::Probe, 0.75, 1.0).abs() < 1e-12);
 }
 
 #[test]
 fn whistle_begins_earlier_in_the_syllable() {
-    // VOICE_V10: the sweep starts earlier so more frames ride high. By 35% of the
-    // syllable it has already begun moving off the starting pitch.
+    // VOICE_V10: the sweep starts earlier so more frames ride high. By 35% of
+    // the syllable it has already begun moving off the starting pitch.
     let start = 760.0;
     let moved = apply_whistle_sweep_hz(start, 1.0, 0.35, 1.0);
 

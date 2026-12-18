@@ -719,9 +719,9 @@ fn phrase_syllable_samples(
         1.0
     };
 
-    // Rubato applies only to the explicit (text-derived) path; hand-built events
-    // keep a scale of exactly 1.0 and stay byte-identical (like the duration and
-    // complexity scales above).
+    // Rubato applies only to the explicit (text-derived) path; hand-built
+    // events keep a scale of exactly 1.0 and stay byte-identical (like the
+    // duration and complexity scales above).
     let rubato_scale = if mood.explicit {
         syllable_rubato_scale(index, total, phrase_syllable.is_emphasized())
     } else {
