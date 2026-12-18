@@ -349,6 +349,8 @@ pub(crate) enum SyllableFinalGlide {
 /// Gives phrase-level controls applied while rendering one syllable.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct SyllablePerformance {
+    /// Holds incoming and outgoing glide levels for the Round and Ease preview.
+    pub(crate) rounded_joins: Option<[f64; 2]>,
     duration_samples: u32,
     pitch_offset_semitones: f64,
     final_lowering_semitones: f64,
@@ -1348,6 +1350,7 @@ impl SyllablePerformance {
             role: PhraseRole::ChattyReply,
             curves: PerformanceCurves::neutral(),
             tail_shape: TailShape::Sustained,
+            rounded_joins: None,
             onset_class: PosClass::Other,
         }
     }
@@ -1367,6 +1370,7 @@ impl SyllablePerformance {
             role: PhraseRole::ChattyReply,
             curves: PerformanceCurves::neutral(),
             tail_shape: TailShape::Sustained,
+            rounded_joins: None,
             onset_class: PosClass::Other,
         }
     }
@@ -1711,8 +1715,7 @@ fn render_performance_sample(
         mouthed,
         elapsed_seconds,
         controls.duration_seconds,
-        controls.performance.start_connection,
-        controls.performance.end_connection,
+        &controls.performance,
     );
 
     enveloped
@@ -1784,7 +1787,11 @@ fn apply_mouth_stage(
         MouthDrive::new(
             openness,
             controls.mouth_front_back,
-            controls.roughness_amount,
+            if controls.performance.rounded_joins.is_some() {
+                0.0
+            } else {
+                controls.roughness_amount
+            },
         ),
     )
 }
@@ -1984,16 +1991,15 @@ fn apply_connected_amplitude_envelope(
     sample: f64,
     elapsed_seconds: f64,
     duration_seconds: f64,
-    start_connection: SyllableConnection,
-    end_connection: SyllableConnection,
+    performance: &SyllablePerformance,
 ) -> f64 {
-    sample
-        * connected_amplitude_envelope(
-            elapsed_seconds,
-            duration_seconds,
-            start_connection,
-            end_connection,
-        )
+    let start = performance.start_connection;
+    let end = performance.end_connection;
+    let gain = match performance.rounded_joins {
+        Some(joins) => rounded_envelope(elapsed_seconds, duration_seconds, start, end, joins),
+        None => connected_amplitude_envelope(elapsed_seconds, duration_seconds, start, end),
+    };
+    sample * gain
 }
 
 fn connected_amplitude_envelope(
@@ -2046,6 +2052,75 @@ fn connected_amplitude_envelope(
 
 fn subword_connection_floor() -> f64 {
     ENVELOPE_SUSTAIN_LEVEL * 0.95
+}
+
+/// Scales the attack and release to fit even the fastest syllables without a
+/// hard edge.
+fn rounded_envelope(
+    elapsed_seconds: f64,
+    duration_seconds: f64,
+    start_connection: SyllableConnection,
+    end_connection: SyllableConnection,
+    joins: [f64; 2],
+) -> f64 {
+    let word_level = 0.145;
+    let start = match start_connection {
+        SyllableConnection::Detached => 0.0,
+        SyllableConnection::Word => word_level * joins[0],
+        SyllableConnection::Subword => 0.325,
+    };
+    let end = match end_connection {
+        SyllableConnection::Detached => 0.0,
+        SyllableConnection::Word => word_level * joins[1],
+        SyllableConnection::Subword => 0.325,
+    };
+    let attack: f64 = match start_connection {
+        SyllableConnection::Detached => 0.033,
+        SyllableConnection::Word => 0.043,
+        SyllableConnection::Subword => 0.039,
+    };
+    let attack = attack.min(duration_seconds * 0.46);
+    let release = f64::min(0.049, duration_seconds * 0.45);
+    let remaining = duration_seconds - elapsed_seconds;
+    let crest = match start_connection {
+        SyllableConnection::Detached => 0.445,
+        SyllableConnection::Word => 0.359,
+        SyllableConnection::Subword => 0.357,
+    };
+    let sustain = if elapsed_seconds < attack {
+        start + (crest - start) * smoothstep(elapsed_seconds / attack)
+    } else {
+        crest + (0.34 - crest) * smoothstep((elapsed_seconds - attack) / 0.048)
+    };
+    end + (sustain - end) * smoothstep(remaining / release)
+}
+
+/// Carries oscillator and filter state across a short word gap at the chosen
+/// link level.
+pub(crate) fn carry_tone(
+    state: &mut SyllableRenderState,
+    destination: f64,
+    next: f64,
+    count: u32,
+    mix: f64,
+    output: &mut Vec<f64>,
+) {
+    let origin = state.last_pitch_hz.unwrap_or(destination);
+    let start_vowel = state.last_vowel_position.unwrap_or(next);
+    let end_vowel = word_onset_vowel_position(next, 0.0);
+    for i in 0..count {
+        let t = f64::from(i) / f64::from(count.saturating_sub(1).max(1));
+        let u = smoothstep(t);
+        let pitch = origin + (destination - origin) * u;
+        let vowel = start_vowel + (end_vowel - start_vowel) * u;
+        let source = source_oscillator_sample(state.phase, pitch);
+        let tone = state.formants.process_sample(source, vowel)
+            + body_layer_sample(state.body_phase, vowel);
+        let gain = 0.145 - 0.040 * sin(PI * t);
+        output.push(0.92 * tone * gain * mix);
+        state.advance(pitch, vowel, 0.0, 0.0);
+    }
+    state.last_pitch_hz = None;
 }
 
 fn apply_imperfection_detune_hz(pitch_hz: f64, tension: f64, warble_phase_offset: f64) -> f64 {

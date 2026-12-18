@@ -75,9 +75,9 @@ struct HesitationToken {
 }
 
 #[derive(Debug, Clone)]
-struct TextAnalysis {
-    events: Vec<SequenceEvent>,
-    explain_rows: Vec<ExplainRow>,
+pub(crate) struct TextAnalysis {
+    pub(crate) events: Vec<SequenceEvent>,
+    pub(crate) explain_rows: Vec<ExplainRow>,
 }
 
 /// Gives one row in the `--explain` table.
@@ -169,7 +169,7 @@ struct ParsedTokens {
     hesitation_tokens: Vec<HesitationToken>,
 }
 
-fn analyze_text(text: &str) -> Result<TextAnalysis, EngineError> {
+pub(crate) fn analyze_text(text: &str) -> Result<TextAnalysis, EngineError> {
     let tokenizer = embedded_tokenizer()?;
     let mapping = embedded_mapping()?;
     let mood = analyze_affect_for_text(text)?.mood();

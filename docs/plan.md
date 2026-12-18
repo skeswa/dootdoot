@@ -954,6 +954,12 @@ plan_discourse_performance` and the class field on
       tests.
       Deps: T-132 · Reqs: NFR-23, NFR-25, NFR-26 · Est: 2h
 
+## Phase 24 — Ease listening preview
+
+- [x] **T-134 — Plan word timing for Ease.** Compare the result with the selected
+      recording, check pause positions and preserve the default voice.
+      Deps: T-127 · Reqs: FR-123
+
 ---
 
 ## Critical paths
