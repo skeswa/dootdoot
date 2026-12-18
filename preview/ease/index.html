@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Automatic Ease · dootdoot</title>
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #183129;
+        --rust: #ab4316;
+        --paper: #f5f2e8;
+        --line: #bec6ba;
+        --mono: "SF Mono", Menlo, monospace;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          17px/1.45 "Avenir Next",
+          Avenir,
+          sans-serif;
+      }
+      main {
+        max-width: 862px;
+        padding: 25px 30px 50px;
+        margin: auto;
+      }
+      header,
+      .row,
+      footer,
+      .buttons,
+      button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      header,
+      .tag,
+      output,
+      #status {
+        font: 600 12px/1.45 var(--mono);
+      }
+      header,
+      .tag {
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      header {
+        border-bottom: 2px solid;
+        padding-bottom: 18px;
+      }
+      .logo {
+        font:
+          bold 24px/1 Georgia,
+          serif;
+        letter-spacing: -1.5px;
+        text-transform: none;
+      }
+      h1,
+      h2 {
+        font:
+          400 clamp(42px, 7vw, 78px)/1.08 Georgia,
+          serif;
+        letter-spacing: -0.05em;
+        margin: 32px 0 8px;
+      }
+      i,
+      output {
+        color: var(--rust);
+      }
+      p {
+        margin: 0 0 22px;
+      }
+      a,
+      button,
+      select {
+        color: inherit;
+        cursor: pointer;
+      }
+      a {
+        text-underline-offset: 3px;
+      }
+      button,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+        border: 1px solid var(--ink);
+        border-radius: 7px;
+        background: none;
+      }
+      button,
+      select {
+        font-size: 15px;
+        font-weight: 600;
+        padding: 9px 14px;
+        min-height: 44px;
+      }
+      select {
+        font-size: 14px;
+        max-width: 60%;
+        min-height: 38px;
+        padding: 5px 8px;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        margin: 9px 0;
+        padding: 13px 15px;
+        min-height: 86px;
+        resize: vertical;
+        background: #fffcf4;
+        font:
+          21px/1.4 Georgia,
+          serif;
+      }
+      #reset {
+        border: none;
+        padding: 0;
+        color: var(--rust);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      #pace {
+        accent-color: var(--rust);
+        min-width: 0;
+        height: 38px;
+        flex: 1;
+        margin: 0 6px;
+      }
+      output {
+        min-width: 4em;
+        font-size: 15px;
+      }
+      .buttons {
+        margin-top: 10px;
+      }
+      .play {
+        flex: 1;
+        justify-content: center;
+        min-height: 54px;
+      }
+      .play::before {
+        content: "";
+        border: 6px solid transparent;
+        border-right: 0;
+        border-left: 10px solid currentColor;
+      }
+      #auto {
+        background: var(--ink);
+        color: var(--paper);
+        flex: 1.4;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      button.playing,
+      #auto.playing {
+        background: var(--rust);
+        border-color: var(--rust);
+        color: white;
+      }
+      .playing::before {
+        border: 0;
+        background: currentColor;
+        width: 11px;
+        height: 11px;
+      }
+      .track {
+        height: 4px;
+        background: var(--line);
+        margin: 15px 0 6px;
+      }
+      #elapsed {
+        background: var(--rust);
+        height: 100%;
+        transform: scaleX(0);
+        transform-origin: left;
+      }
+      #save {
+        color: var(--rust);
+        font-weight: 600;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      #save:not([href]) {
+        visibility: hidden;
+      }
+      #status {
+        font-weight: 400;
+        overflow-wrap: anywhere;
+      }
+      section {
+        margin-top: 20px;
+      }
+      #score {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 12px 0;
+      }
+      .beat {
+        display: grid;
+        justify-items: center;
+        border-radius: 5px;
+        padding: 7px 10px 8px;
+        min-width: 48px;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        background: #e3e9dd;
+        font-size: 18px;
+        font-family: Georgia, serif;
+      }
+      .beat.slow {
+        background: #f4dfc6;
+      }
+      .beat.active {
+        color: white;
+        background: var(--ink);
+      }
+      .beat small {
+        font: 11px var(--mono);
+        margin-top: 4px;
+      }
+      .rest {
+        width: 1px;
+        height: 30px;
+        background: #b8b7a9;
+        margin: 0 3px;
+      }
+      .hint,
+      footer {
+        font-size: 14px;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 640px) {
+        main {
+          padding: 17px 17px 38px;
+        }
+        header {
+          font-size: 10px;
+          padding-bottom: 13px;
+        }
+        h1 {
+          font-size: clamp(37px, 10vw, 56px);
+          margin: 20px 0 7px;
+        }
+        body {
+          font-size: 15px;
+        }
+        p {
+          margin-bottom: 15px;
+        }
+        textarea {
+          font-size: 18px;
+          padding: 11px;
+          min-height: 78px;
+          margin: 8px 0 0;
+        }
+        button,
+        select {
+          font-size: 14px;
+        }
+        .buttons {
+          margin-top: 5px;
+        }
+        .play {
+          min-height: 48px;
+          padding: 8px 4px;
+        }
+        .beat {
+          font-size: 16px;
+          padding: 6px;
+          min-width: 40px;
+        }
+        .beat small {
+          font-size: 10px;
+        }
+        section {
+          margin-top: 14px;
+        }
+        #status {
+          font-size: 11px;
+        }
+        footer,
+        .hint {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><span class="logo">dootdoot</span> Voice studies / 11</header>
+      <h1>Speak with <i>Ease.</i></h1>
+      <p>
+        Type a line. Ease links quick syllables, pauses between thoughts and takes a little more
+        time on the last word.
+      </p>
+      <div class="row">
+        <label class="tag" for="words">Your line</label>
+        <select id="lines" aria-label="Try an example">
+          <option value="">Try an example…</option>
+          <option value="hello hello hello">Three hellos</option>
+          <option value="the tests passed">Tests passed</option>
+          <option value="wait... are you sure?">A hesitation</option>
+          <option value="I found the issue and the fix is already live">Another update</option>
+          <option value="Are we there yet? I thought you said we were close!">Two sentences</option>
+          <option value="We made it through the storm, but the radio is still broken.">
+            Two clauses
+          </option>
+        </select>
+      </div>
+      <textarea id="words" rows="2" maxlength="250" placeholder="Enter up to 250 characters">
+I checked the logs and the server is back online</textarea>
+      <div class="row">
+        <label for="pace">Pace</label
+        ><input id="pace" type="range" min="75" max="125" step="5" value="100" /><output
+          for="pace"
+          id="speed"
+          >1.00×</output
+        ><button id="reset">Reset</button>
+      </div>
+      <div class="buttons">
+        <button id="auto" class="play" disabled>Play Ease</button>
+        <button id="round" class="play" disabled>Play Round</button>
+      </div>
+      <div class="track"><div id="elapsed"></div></div>
+      <div class="row">
+        <div id="status" role="status">Loading voice…</div>
+        <a id="save" download>Save WAV ↓</a>
+      </div>
+      <section>
+        <div class="row">
+          <span id="mode" class="tag">Ease timing</span><span class="hint">Word speed</span>
+        </div>
+        <div id="score"></div>
+        <div class="hint">
+          Follow the highlight as it plays. A vertical line marks a pause. Round plays the same text
+          at a steady pace.
+        </div>
+      </section>
+      <footer><span>Up to 250 characters. Your text stays in this browser.</span></footer>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

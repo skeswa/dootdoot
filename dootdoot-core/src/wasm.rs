@@ -16,3 +16,6 @@ pub fn render_wav(text: &str) -> Result<Vec<u8>, JsError> {
         render_text_canonical_buffer(text).map_err(|error| JsError::new(&error.to_string()))?;
     wav_bytes(&samples).map_err(|error| JsError::new(&error.to_string()))
 }
+
+#[cfg(feature = "ease-preview")]
+mod speech;

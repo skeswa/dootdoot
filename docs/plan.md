@@ -959,6 +959,9 @@ plan_discourse_performance` and the class field on
 - [x] **T-134 — Plan word timing for Ease.** Compare the result with the selected
       recording, check pause positions and preserve the default voice.
       Deps: T-127 · Reqs: FR-123
+- [x] **T-135 — Serve the Ease listening page.** Build the browser module, verify its
+      WAV output and show each word as it plays.
+      Deps: T-131, T-134 · Reqs: FR-123
 
 ---
 
