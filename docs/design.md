@@ -1479,6 +1479,20 @@ graphs scroll within their panel, and a render failure exposes both a readable e
 original graph source instead of leaving a blank space. Site tests render every committed
 diagram with the shipped Mermaid version and verify the production fence transformation.
 
+### 9.8 Decision: preview automatic phrasing separately from the shipping voice
+
+The optional `ease-preview` WebAssembly build compares two readings of the same text.
+Round softens each attack and removes the extra breath from the mouth filter. Ease uses
+that sound and varies the pace. The CLI and the documentation player still render
+`VOICE_V12` and use its existing golden recordings.
+
+Ease assigns one speed to all syllables of a word, including contractions. It uses
+English connecting words, repetition and word class to shape each phrase. Long runs
+can break near a clause. Punctuation and hesitation pauses keep their planned timing.
+For short rests of up to 60 ms, the average speed of neighboring words controls how
+much tone carries across the gap. The glide grows from silent at 1× to full at 1.7×.
+The browser tracks words using the final sample counts.
+
 ---
 
 ## 10. Input handling & edge cases

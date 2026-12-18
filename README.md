@@ -148,6 +148,24 @@ plan is in [`docs/plan.md`](docs/plan.md).
 cargo test    # run the suite (see docs/style.md §11 for the full toolchain)
 ```
 
+### Try automatic Ease phrasing
+
+The listening page compares Ease with steady Round. You can type up to 250 characters,
+change the pace, follow each word and save the audio. Your browser renders the sound
+locally. The CLI and documentation player still use `VOICE_V12`.
+
+With Rust, Node 24 and Python 3 installed, run these commands from the repository root.
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.126 --locked
+scripts/ease-preview
+```
+
+Open `http://127.0.0.1:8888/`. Set `PORT` to change the port or `BIND` to listen on a
+private network address. To build and test the page without serving it, run
+`scripts/ease-preview --build-only`. The static files go in `target/ease-preview/`.
+
 ## License
 
 [MIT](LICENSE).

@@ -583,6 +583,12 @@ fn effective_pause_samples(timing: SyllableTiming, phrase_syllable: PhraseSyllab
 
 /// Lays out voiced syllables and control punctuation into an utterance.
 pub fn sequence_utterance(events: &[SequenceEvent]) -> SequencedUtterance {
+    paced_sequence(events, &[])
+}
+
+/// Uses the preview envelope only when a link amount is supplied for every
+/// syllable.
+pub(crate) fn paced_sequence(events: &[SequenceEvent], links: &[f64]) -> SequencedUtterance {
     let plans = syllable_plans(events);
     let phrase_plan = plan_phrase_prosody(events);
     let mood = mood_from_events(events);
@@ -614,33 +620,16 @@ pub fn sequence_utterance(events: &[SequenceEvent]) -> SequencedUtterance {
             Some(previous_pitch_hz) => previous_pitch_hz,
             None => target_pitch_hz,
         };
-        let (start_connection, end_connection) =
-            syllable_connections(&phrase_plan, phrase_syllable, index, plans.len());
-
-        let performance = SyllablePerformance::new(
-            phrase_syllable_samples(
-                phrase_syllable,
-                index,
-                plans.len(),
-                mood,
-                complexity,
-                syllable.duration_scale(),
-            ),
+        let performance = syllable_performance(
+            &phrase_plan,
+            index,
+            plan,
+            mood,
+            complexity,
             pitch_offset_semitones,
-            phrase_syllable.final_lowering_semitones(),
-            phrase_syllable.is_emphasized(),
-        )
-        .with_connections(start_connection, end_connection)
-        .with_expression(
-            mood.valence(),
-            mood.arousal(),
-            complexity.scalar(),
-            plan.archetype,
-        )
-        .with_curves(syllable.role(), syllable.curves())
-        .with_tail_shape(syllable.timing().tail_shape())
-        .with_onset_class(syllable.onset_class());
-
+            links,
+        );
+        let link = links.get(index).copied().unwrap_or_default();
         render_syllable_with_performance_into(
             syllable.knobs(),
             start_pitch_hz,
@@ -662,6 +651,20 @@ pub fn sequence_utterance(events: &[SequenceEvent]) -> SequencedUtterance {
 
         if pause_samples > 0 {
             if phrase_syllable.boundary_strength() == PhraseBoundaryStrength::Word
+                && timing.bridge_suppressed()
+                && link > 0.0
+                && index + 1 < plans.len()
+            {
+                let next = plans[index + 1].event.knobs().vowel_position();
+                crate::synth::carry_tone(
+                    &mut synth_state,
+                    target_pitch_hz,
+                    next,
+                    pause_samples,
+                    link,
+                    &mut samples,
+                );
+            } else if phrase_syllable.boundary_strength() == PhraseBoundaryStrength::Word
                 && !timing.bridge_suppressed()
             {
                 let bridge_target_pitch_hz = next_target_pitch_hz(
@@ -694,6 +697,55 @@ pub fn sequence_utterance(events: &[SequenceEvent]) -> SequencedUtterance {
     SequencedUtterance::Samples(samples)
 }
 
+fn syllable_performance(
+    phrase_plan: &PhrasePlan,
+    index: usize,
+    plan: SyllablePlan,
+    mood: SequencerMood,
+    complexity: SequencerComplexity,
+    pitch_offset_semitones: f64,
+    links: &[f64],
+) -> SyllablePerformance {
+    let syllable = plan.event;
+    let phrase_syllable = phrase_plan.syllables()[index];
+    let (start_connection, end_connection) = syllable_connections(
+        phrase_plan,
+        phrase_syllable,
+        index,
+        phrase_plan.syllables().len(),
+    );
+
+    let mut performance = SyllablePerformance::new(
+        phrase_syllable_samples(
+            phrase_syllable,
+            index,
+            phrase_plan.syllables().len(),
+            mood,
+            complexity,
+            syllable.duration_scale(),
+        ),
+        pitch_offset_semitones,
+        phrase_syllable.final_lowering_semitones(),
+        phrase_syllable.is_emphasized(),
+    )
+    .with_connections(start_connection, end_connection)
+    .with_expression(
+        mood.valence(),
+        mood.arousal(),
+        complexity.scalar(),
+        plan.archetype,
+    )
+    .with_curves(syllable.role(), syllable.curves())
+    .with_tail_shape(syllable.timing().tail_shape())
+    .with_onset_class(syllable.onset_class());
+
+    if let Some(&outgoing) = links.get(index) {
+        let incoming = index.checked_sub(1).map_or(0.0, |previous| links[previous]);
+        performance.rounded_joins = Some([incoming, outgoing]);
+    }
+    performance
+}
+
 fn phrase_syllable_samples(
     phrase_syllable: PhraseSyllablePlan,
     index: usize,
@@ -719,9 +771,9 @@ fn phrase_syllable_samples(
         1.0
     };
 
-    // Rubato applies only to the explicit (text-derived) path; hand-built events
-    // keep a scale of exactly 1.0 and stay byte-identical (like the duration and
-    // complexity scales above).
+    // Rubato applies only to the explicit (text-derived) path; hand-built
+    // events keep a scale of exactly 1.0 and stay byte-identical (like the
+    // duration and complexity scales above).
     let rubato_scale = if mood.explicit {
         syllable_rubato_scale(index, total, phrase_syllable.is_emphasized())
     } else {
@@ -917,7 +969,7 @@ fn mood_pitch_offset_semitones(mood: SequencerMood) -> f64 {
     }
 }
 
-fn round_f64_to_u32(value: f64) -> u32 {
+pub(crate) fn round_f64_to_u32(value: f64) -> u32 {
     if !value.is_finite() || value <= 0.0 {
         return 1;
     }

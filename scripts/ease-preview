@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+out=target/ease-preview
+if (( $# > 1 )) || [[ $# == 1 && $1 != --build-only ]]; then
+  echo 'Usage: scripts/ease-preview [--build-only]' >&2
+  exit 2
+fi
+
+cargo build --locked --release -p dootdoot-core --features ease-preview \
+  --target wasm32-unknown-unknown --target-dir target
+mkdir -p "$out"
+wasm-bindgen --target web --no-typescript --out-dir "$out" --out-name voice \
+  target/wasm32-unknown-unknown/release/dootdoot_core.wasm
+cp preview/ease/{index.html,app.js,worker.js} "$out/"
+node --test preview/ease/check.mjs
+
+if [[ "${1:-}" != --build-only ]]; then
+  exec python3 -m http.server "${PORT:-8888}" --bind "${BIND:-127.0.0.1}" --directory "$out"
+fi

@@ -55,7 +55,8 @@ fn repeated_connected_subwords_do_not_fire_hard_onsets() {
     );
 
     // VOICE_V11 rubato varies each connected subword's duration, so onsets no
-    // longer sit on a uniform grid — walk the actual per-syllable sample counts.
+    // longer sit on a uniform grid — walk the actual per-syllable sample
+    // counts.
     let syllable_starts = continuous_syllable_starts(&events);
     let onset_window =
         usize::try_from((SYNTH_SAMPLE_RATE_HZ * 12) / 1_000).expect("onset window fits usize");
@@ -135,8 +136,8 @@ fn word_boundary_connections_open_as_smooth_vowel_blooms() {
 fn repeated_neutral_phrase_de_bridges_into_silent_word_rests() {
     // VOICE_V8: a plain, unpunctuated repeated phrase no longer bridges every
     // word boundary with foreground tone. Instead each word boundary becomes a
-    // short, near-silent rest, so the phrase reads as rest-separated islands and
-    // there is no two-pulse bridge tremolo between words.
+    // short, near-silent rest, so the phrase reads as rest-separated islands
+    // and there is no two-pulse bridge tremolo between words.
     let text = "I am so excited I am so excited I am so excited I am so excited";
     let buffer = render_text_canonical_buffer(text).expect("phrase should render");
     let events = sequence_events_for_text(text).expect("phrase should sequence");
@@ -158,8 +159,8 @@ fn repeated_neutral_phrase_de_bridges_into_silent_word_rests() {
         .expect("word rest fits usize");
     // VOICE_V11 rubato gives each syllable its own duration, so walk the actual
     // per-syllable sample counts rather than assuming a uniform slice. Every
-    // syllable here is its own single-syllable word, so a word rest follows each
-    // but the last.
+    // syllable here is its own single-syllable word, so a word rest follows
+    // each but the last.
     let syllable_samples = estimate_syllable_sample_counts(&events);
 
     assert_eq!(

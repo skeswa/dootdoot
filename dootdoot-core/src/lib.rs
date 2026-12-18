@@ -4,6 +4,8 @@ mod affect;
 mod archetype;
 mod asset;
 mod complexity;
+#[cfg(any(test, all(feature = "ease-preview", target_arch = "wasm32")))]
+mod ease;
 mod engine;
 mod mapping;
 mod mathx;

@@ -57,8 +57,9 @@ fn reference_phrase_stages_opener_reply_and_flourish() {
 #[test]
 fn multi_word_clause_before_a_dash_localizes_the_breathy_hesitation() {
     // VOICE_V11: a dash after a full clause should localize the breathy
-    // hesitation to the word right before the dash, not smear it across the whole
-    // clause (which read as a wall of breath noise on the first sentence).
+    // hesitation to the word right before the dash, not smear it across the
+    // whole clause (which read as a wall of breath noise on the first
+    // sentence).
     let roles = roles("Hello my name is Sandile - I love cake");
     let hesitations = roles
         .iter()
@@ -108,8 +109,8 @@ fn neutral_phrase_engages_a_semantic_accent() {
 #[test]
 fn long_final_phrase_reserves_the_flourish_for_its_tail() {
     // Regression: a trailing "!" on a long closing phrase made every syllable
-    // whistle (shrill). The flourish is a terminal accent, so only the tail of a
-    // long final segment flourishes; the lead-in stays a chatty body, and the
+    // whistle (shrill). The flourish is a terminal accent, so only the tail of
+    // a long final segment flourishes; the lead-in stays a chatty body, and the
     // flourish curves are never engagement-amplified.
     let plan = {
         let events = sequence_events_for_text("the weather is great!").expect("sequence");
@@ -139,8 +140,8 @@ fn long_final_phrase_reserves_the_flourish_for_its_tail() {
         "the final syllable should still be the terminal accent",
     );
 
-    // The closing flourish syllable keeps its pure role tension (0.95 at the end
-    // of the ramp), not an engagement-inflated value.
+    // The closing flourish syllable keeps its pure role tension (0.95 at the
+    // end of the ramp), not an engagement-inflated value.
     let last = plan
         .syllables()
         .last()
@@ -156,8 +157,9 @@ fn long_final_phrase_reserves_the_flourish_for_its_tail() {
 
 #[test]
 fn semantic_engagement_varies_curves_across_a_neutral_phrase() {
-    // VOICE_V8: brightness is no longer a flat constant across a neutral phrase;
-    // it varies syllable to syllable so upper-mid energy can burst on accents.
+    // VOICE_V8: brightness is no longer a flat constant across a neutral
+    // phrase; it varies syllable to syllable so upper-mid energy can burst on
+    // accents.
     let events = sequence_events_for_text("cat dog airplane bird").expect("sequence");
     let plan = plan_discourse_performance(&events);
     let brights = plan
@@ -176,9 +178,10 @@ fn semantic_engagement_varies_curves_across_a_neutral_phrase() {
 
 #[test]
 fn exclamation_flourish_descends_and_question_flourish_rises() {
-    // VOICE_V10: the terminal flourish whistle is bidirectional — an exclamation
-    // lands with a descending whistle (negative pitch velocity) while a question
-    // rises (positive). Direction is carried by the pitch_velocity sign.
+    // VOICE_V10: the terminal flourish whistle is bidirectional — an
+    // exclamation lands with a descending whistle (negative pitch velocity)
+    // while a question rises (positive). Direction is carried by the
+    // pitch_velocity sign.
     let flourish_velocity = |text: &str| {
         let events = sequence_events_for_text(text).expect("sequence");
         let plan = plan_discourse_performance(&events);

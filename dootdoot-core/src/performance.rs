@@ -238,16 +238,17 @@ pub fn plan_discourse_performance(events: &[SequenceEvent]) -> PerformancePlan {
                 _ => 0.0,
             };
             // Reserve the flourish for the tail of a long final segment; the
-            // lead-in stays a chatty body so the closing phrase does not whistle
-            // on every syllable.
+            // lead-in stays a chatty body so the closing phrase does not
+            // whistle on every syllable.
             let effective_role = flourish_tail_role(role, position, length);
             let is_accent = accent_position == Some(position);
             let base = role_curves(effective_role, fraction);
             // Semantic engagement targets only the body roles (chatty-reply /
-            // probe). The terminal flourish, hesitation, and aside already carry
-            // intentional, self-contained curve shapes; amplifying them with the
-            // drive/accent stacked tension and roughness onto an already-intense
-            // gesture (a trailing "!" turned the whole closing phrase erratic).
+            // probe). The terminal flourish, hesitation, and aside already
+            // carry intentional, self-contained curve shapes; amplifying them
+            // with the drive/accent stacked tension and roughness onto an
+            // already-intense gesture (a trailing "!" turned the whole closing
+            // phrase erratic).
             let curves = if matches!(effective_role, PhraseRole::ChattyReply | PhraseRole::Probe) {
                 engage_curves(base, salience, movement, is_accent)
             } else {
@@ -421,12 +422,12 @@ fn segment_events(events: &[SequenceEvent]) -> Vec<Segment> {
         match event {
             SequenceEvent::Syllable(syllable) => {
                 if syllable_is_hesitation(syllable) {
-                    // VOICE_V11: localize the breathy hesitation to the syllable
-                    // that carries the dash/ellipsis. Flush any preceding
-                    // syllables of this clause as their own (non-hesitation)
-                    // segment first, so a multi-word clause before a dash reads as
-                    // a normal statement that trails off — not a whole sentence of
-                    // breath noise.
+                    // VOICE_V11: localize the breathy hesitation to the
+                    // syllable that carries the dash/ellipsis. Flush any
+                    // preceding syllables of this clause as their own
+                    // (non-hesitation) segment first, so a multi-word clause
+                    // before a dash reads as a normal statement that trails off
+                    // — not a whole sentence of breath noise.
                     if !current.syllable_indices.is_empty() {
                         current.trails_into_hesitation = true;
                         segments.push(std::mem::replace(&mut current, Segment::empty()));
@@ -468,8 +469,8 @@ fn segment_role(segment: &Segment, is_first: bool, is_last: bool) -> PhraseRole 
         return PhraseRole::Hesitation;
     }
 
-    // A clause that trails off into a dash/ellipsis is a plain statement, not an
-    // inquisitive opener — keep it a chatty reply so it does not pick up the
+    // A clause that trails off into a dash/ellipsis is a plain statement, not
+    // an inquisitive opener — keep it a chatty reply so it does not pick up the
     // bright, tense probe treatment from the is-first rule below.
     if segment.trails_into_hesitation {
         return PhraseRole::ChattyReply;

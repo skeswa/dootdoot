@@ -84,7 +84,8 @@ fn default_timing_keeps_word_boundary_bridged() {
     ];
     let buffer = render_canonical_buffer(&events);
 
-    // A bridged word boundary fills the gap with tone, so there is no long rest.
+    // A bridged word boundary fills the gap with tone, so there is no long
+    // rest.
     assert!(
         max_zero_run(&buffer) < ROLE_LONG_PAUSE_MIN_SAMPLES as usize,
         "default timing should bridge the word gap with tone",

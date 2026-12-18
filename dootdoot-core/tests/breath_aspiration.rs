@@ -17,8 +17,8 @@ fn bits(value: f64) -> u64 {
 #[test]
 fn breath_modulation_peaks_at_the_glottal_closure_instant() {
     // The closure instant sits at the period boundary (phase 0); mid-period
-    // (phase 0.5) is the quiet trough. A pitch-synchronous breath pulses between
-    // the two once per period.
+    // (phase 0.5) is the quiet trough. A pitch-synchronous breath pulses
+    // between the two once per period.
     let closure = breath_closure_modulation(0.0);
     let mid = breath_closure_modulation(0.5);
 

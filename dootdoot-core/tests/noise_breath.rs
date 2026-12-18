@@ -12,7 +12,8 @@ fn bits(value: f64) -> u64 {
 #[test]
 fn agitated_accent_bursts_into_the_noisy_band() {
     // VOICE_V10: a body accent in a high-arousal, negative-valence utterance
-    // breaks into a rough/noisy burst so a single gesture leaves the tonal band.
+    // breaks into a rough/noisy burst so a single gesture leaves the tonal
+    // band.
     let agitated = syllable_roughness_amount(PhraseRole::ChattyReply, 0.85, 0.5, -1.0, 1.0);
 
     assert!(
@@ -146,8 +147,8 @@ fn noise_breath_blend_roughens_within_bounds() {
     let amount = 1.0;
     let tonal = 0.5_f64;
     // VOICE_V11 adds modulated breath on top of the tone: the breath term is
-    // `noise * modulation * amount * MAX`, and |noise| <= 1, modulation <= 1, so
-    // |tonal + breath| <= |tonal| + amount * MAX.
+    // `noise * modulation * amount * MAX`, and |noise| <= 1, modulation <= 1,
+    // so |tonal + breath| <= |tonal| + amount * MAX.
     let output_bound = tonal.abs() + (amount * NOISE_BREATH_MAX_MIX);
     let mut max_delta = 0.0_f64;
 

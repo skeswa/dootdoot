@@ -575,6 +575,12 @@
   JavaScript approximation or a second synthesis engine. Browser playback SHALL consume
   only the WAV bytes returned by the core.
 
+- **FR-123** The optional Ease preview SHALL accept 1–250 characters of nonblank text
+  and a pace from 0.75× to 1.25×. It SHALL render either Round at a steady pace or Ease
+  with automatic word timing. Both SHALL preserve explicit pauses and report word
+  positions in the rendered audio. The preview SHALL leave the default CLI and browser
+  output byte-identical to `VOICE_V12`.
+
 ---
 
 ## 2. Non-functional requirements
